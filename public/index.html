@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6"><title>Relaydesk — Support, in good hands</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <div id="login" class="login-screen hidden">
+    <div class="login-left"><a class="brand brand-light" href="#"><span class="brand-mark">r</span> relaydesk</a><div class="login-message"><span class="eyebrow">A calmer way to help</span><h1>Good support<br>starts right here.</h1><p>Every conversation, from every channel, in one thoughtful workspace.</p><div class="login-art"><div class="art-card"><span class="art-check">✓</span><div><b>It's all taken care of.</b><small>One less thing on your list.</small></div><span class="art-spark">✳</span></div><div class="art-orbit"></div></div></div><small class="login-copy">Made for the people who care.</small></div>
+    <div class="login-right"><div class="login-form-wrap"><div class="mobile-brand brand"><span class="brand-mark">r</span> relaydesk</div><span class="eyebrow">YOUR WORKSPACE</span><h2 id="loginTitle">Welcome back</h2><p id="loginSubtitle" class="muted">Sign in to pick up where your team left off.</p><form id="loginForm"><label>Workspace<select id="workspace"><option value="northstar">Northstar Mobility</option><option value="fieldnote">Fieldnote Goods</option></select></label><label>Email address<input type="email" value="hello@northstarmobility.com" autocomplete="username" required></label><label>Password<input type="password" id="password" value="northstar-demo" autocomplete="current-password" required></label><div id="loginError" class="error hidden"></div><button class="button primary full">Sign in <span>→</span></button></form><form id="registerForm" class="form-grid hidden"><label>Workspace name<input name="name" placeholder="Acme Support" required maxlength="90"></label><label>Organization domain<input name="domain" placeholder="acme.com" required></label><label>Owner email<input name="email" type="email" placeholder="you@acme.com" required></label><label>Password <span style="font-weight:400;color:#89948c">(12 characters minimum)</span><input name="password" type="password" minlength="12" required></label><div id="registerError" class="error hidden"></div><button class="button primary full">Create workspace <span>→</span></button></form><div class="demo-hint" id="demoHint"><span class="hint-icon">✦</span><span><b>Demo workspace</b><small>Switch workspace above. Use <code>northstar-demo</code> or <code>fieldnote-demo</code>.</small></span></div><div class="login-footer" id="loginFooter">New to Relaydesk? <a href="#" id="registerLink">Create a workspace</a> · <a href="#" id="tryDemo">Explore the demo</a></div></div></div>
+  </div>
+  <div id="app" class="app-shell">
+    <aside class="sidebar">
+      <a href="#overview" class="brand"><span class="brand-mark">r</span> relaydesk</a>
+      <button class="workspace-switch" id="workspaceSwitch"><span class="workspace-icon">N</span><span class="workspace-label"><b id="sideWorkspace">Northstar Mobility</b><small>TEAM WORKSPACE</small></span><span class="chevron">⌄</span></button>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list"><a href="#overview" data-view="overview" class="nav-link active"><span class="nav-icon">◫</span> Overview</a><a href="#tickets" data-view="tickets" class="nav-link"><span class="nav-icon">▤</span> Tickets <span id="ticketCount" class="nav-count">—</span></a><a href="#customers" data-view="customers" class="nav-link"><span class="nav-icon">♧</span> Customers</a></nav>
+      <div class="side-label channels-label">CHANNELS</div><nav class="nav-list"><a href="#inbox" data-view="inbox" class="nav-link"><span class="nav-icon">✉</span> Email inbox <span class="online-dot"></span></a><a href="#integrations" data-view="integrations" class="nav-link"><span class="nav-icon">⌘</span> Integrations</a></nav>
+      <div class="sidebar-spacer"></div><div class="sidebar-tip"><div class="tip-icon">✳</div><b>A little better, every day.</b><p>Thoughtful support adds up. Your team is doing great.</p><a href="#docs" data-view="docs">Explore the API guide <span>↗</span></a></div>
+      <button class="profile-button" id="profileButton"><span class="avatar you-avatar">JL</span><span><b>Jordan Lee</b><small>Workspace admin</small></span><span class="profile-more">···</span></button>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div class="breadcrumbs"><span>Workspace</span><span class="crumb-slash">/</span><b id="crumbCurrent">Overview</b></div><div class="top-actions"><button class="icon-button" title="Help" id="helpButton">?</button><button class="icon-button notification" title="Notifications">♧<i></i></button><span class="avatar top-avatar">JL</span></div></header>
+      <div class="content" id="viewRoot"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div><div id="modalRoot"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
