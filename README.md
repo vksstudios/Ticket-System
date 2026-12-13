@@ -1,89 +1,132 @@
+<div align="center">
+
+<img src="assets/relaydesk-hero.svg" alt="Relaydesk — one calm workspace for every customer conversation" width="100%">
+
 # Relaydesk
 
-A multi-tenant ticket system with a shared manager workspace, customer ticket intake, a tenant-scoped REST API, encrypted per-workspace Gmail OAuth, incoming email polling, and customer email replies.
+### Support that keeps every conversation moving.
 
-## Run locally
+One shared help desk for every brand. Customers write in from your page or email; your team works from one tenant-aware workspace.
 
-Requires Node.js 20.6 or newer. No package install is needed.
+<a href="http://localhost:3000"><strong>Open the local app →</strong></a>
+
+<br>
+
+![Node.js 20.6+](https://img.shields.io/badge/Node.js-20.6%2B-69d995?style=flat-square&labelColor=111311&color=69d995)
+![No dependencies](https://img.shields.io/badge/runtime-no%20dependencies-69d995?style=flat-square&labelColor=111311&color=69d995)
+![License CC0](https://img.shields.io/badge/license-CC0-69d995?style=flat-square&labelColor=111311&color=69d995)
+
+</div>
+
+---
+
+## A support desk that fits your brand
+
+Relaydesk gives each organization its own private workspace while keeping the manager experience in one place. Sign in with your workspace credentials and the ticket list, inbox, customers, and API key all belong to that organization.
+
+| Customer side | Team side | Developer side |
+| --- | --- | --- |
+| Branded ticket request page | Shared inbox and ticket dashboard | Tenant-scoped REST API |
+| Email ticket intake | Search, prioritize, assign, reply, resolve | Simple JSON requests |
+| Automatic ticket reference | Customer and conversation history | Workspace API keys |
+
+The interface uses true black, restrained green accents, crisp outlines, and subtle grid texture for an OLED-friendly dark theme.
+
+## Get started
+
+**Requirements:** Node.js 20.6 or later. There are no package dependencies to install.
 
 ```sh
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Ticket data persists in `data/store.json` (created on first run). Delete that file to reset the sample data. The manager and customer request form use a true-black OLED theme by default.
+Then visit [http://localhost:3000](http://localhost:3000). The first local start creates `data/store.json` with two sample workspaces. Ticket and workspace data persists there; deleting the file resets the local sample data.
 
-### Gmail setup
+### Try a workspace
 
-For local development with a Google **Desktop/Installed** OAuth client, set the loopback redirect URI to `http://localhost:3000`. The app uses PKCE for that flow. For hosted SaaS, create a separate **Web application** OAuth client and use `https://your-domain/auth/google/callback`; never use a desktop client's ID as the hosted app's OAuth client. Enable the Gmail API, add the Gmail read and send scopes to the consent screen, and configure `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REDIRECT_URI`, and a long random `GMAIL_TOKEN_ENCRYPTION_KEY`. Restart the server, sign in, then choose **Integrations → Connect Gmail**. Gmail is polled every 90 seconds while the server runs. Incoming senders whose domain matches a registered workspace become tickets; unmatched senders receive an organization prompt. Replies from the ticket manager are sent by the connected Gmail mailbox.
-
-Google may require OAuth verification before general users can grant restricted Gmail scopes. The connected mailbox and app must comply with Google's OAuth and Gmail user-data policies. Production OAuth consent and verification are a deployment prerequisite.
-
-### Demo workspaces
-
-| Workspace | Password | Public intake |
+| Workspace | Password | Customer request form |
 | --- | --- | --- |
-| Northstar Mobility | `northstar-demo` | `/demo?tenant=northstar` |
-| Fieldnote Goods | `fieldnote-demo` | `/demo?tenant=fieldnote` |
+| Northstar Mobility | `northstar-demo` | [`/demo?tenant=northstar`](http://localhost:3000/demo?tenant=northstar) |
+| Fieldnote Goods | `fieldnote-demo` | [`/demo?tenant=fieldnote`](http://localhost:3000/demo?tenant=fieldnote) |
 
-Choose a workspace on the sign-in screen. Each login and API key is scoped to one tenant. The demo credentials and API keys are intentionally seeded for local evaluation; replace the demo identity store with real user accounts, password reset, roles, and key rotation before deployment.
+Or choose **Create a workspace** from the sign-in screen. Workspace sign-up requires an organization domain and an owner email on that domain.
 
-## API
+## Integrate a website
 
-Base URL: `http://localhost:3000/api`
+Use the public request endpoint for browser forms. It needs a workspace slug and never exposes a secret key in customer-side code:
 
-Authenticated routes accept `x-api-key: <workspace-key>` or `Authorization: Bearer <session-token>`. The example workspace keys are displayed in the manager under **Integrations**.
+```js
+const response = await fetch("https://your-relaydesk-host/api/public/tickets", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    tenant: "northstar",
+    name: "Alex Morgan",
+    email: "alex@example.com",
+    subject: "Help with my order",
+    description: "My order has not arrived yet."
+  })
+});
 
-### Create a ticket from a server integration
+const { data: ticket } = await response.json();
+console.log(ticket.id); // Ticket reference to show the customer
+```
+
+For trusted server integrations, authenticate with the workspace API key. See **Integrations → API guide** in the app.
 
 ```sh
 curl -X POST http://localhost:3000/api/tickets \
-  -H 'x-api-key: rd_live_northstar_demo_4f39c3' \
+  -H 'x-api-key: YOUR_WORKSPACE_API_KEY' \
   -H 'Content-Type: application/json' \
-  -d '{"subject":"Order has not arrived","description":"Tracking stopped updating.","email":"alex@example.com","name":"Alex Morgan"}'
+  -d '{"subject":"Order question","description":"Please help me.","email":"alex@example.com","name":"Alex Morgan"}'
 ```
 
-Required fields: `subject`, `description`, and a valid `email`. `name` is optional. A successful response is `201` with `{ "data": ticket }`.
+### API at a glance
 
-### Public website form
+All ticket reads and writes are scoped to the authenticated workspace.
 
-`POST /api/public/tickets` accepts the same fields plus `tenant`, set to the workspace slug. It does not require a secret key and should be protected with rate limiting, bot checks, and allowed-origin controls when deployed publicly.
-
-### Other routes
-
-| Method | Path | Description |
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | Create a manager session with `{ "tenant": "northstar", "password": "northstar-demo" }` |
-| `POST` | `/api/auth/register` | Create a workspace and owner account |
-| `GET` | `/api/me` | Current workspace details |
-| `GET` | `/api/overview` | Workspace ticket counts and recent tickets |
-| `GET` | `/api/tickets?status=open&q=delivery` | List/search workspace tickets |
-| `PATCH` | `/api/tickets/:id` | Change `status`, `priority`, or `assignee` |
-| `GET` | `/api/integrations` | Workspace email address and demo API key |
-| `GET` | `/api/public/tenants` | Public workspace names/slugs for demo use |
-| `POST` | `/api/email/ingest` | Accept a parsed email (adapter endpoint) |
+| `POST` | `/api/auth/register` | Create an organization workspace and owner account |
+| `POST` | `/api/auth/login` | Sign in to a workspace |
+| `GET` | `/api/me` | Read the active workspace |
+| `GET` | `/api/overview` | Read ticket counts and recent tickets |
+| `GET` | `/api/tickets?status=open&q=order` | Search and filter tickets |
+| `POST` | `/api/tickets` | Create a ticket with a workspace key |
+| `POST` | `/api/public/tickets` | Create a ticket from a customer website form |
+| `PATCH` | `/api/tickets/:id` | Update status, priority, or assignee |
+| `POST` | `/api/tickets/:id/replies` | Add a conversation reply; email it when Gmail is connected |
+| `GET` | `/api/integrations` | Read workspace integration settings |
 
-Ticket statuses are `open`, `in_progress`, and `resolved`. Priorities are `low`, `normal`, `high`, and `urgent`. Authenticated ticket reads and updates are always tenant-filtered.
+Tickets use `open`, `in_progress`, or `resolved` statuses and `low`, `normal`, `high`, or `urgent` priority.
 
-## Gmail email intake
+## Connect Gmail
 
-Gmail uses OAuth authorization-code flow. Refresh tokens are encrypted at rest with `GMAIL_TOKEN_ENCRYPTION_KEY`. The server polls recent inbox mail every 90 seconds and deduplicates Gmail message IDs. It skips messages from the connected support mailbox and automated messages, creates tickets for sender domains present in the tenant directory, and sends an automatic acknowledgement. For an unmatched sender, it asks for the organization and checks the sender's follow-up thread against registered workspace names and slugs.
+Each workspace owner can connect a support mailbox from **Integrations → Connect Gmail**. Relaydesk polls the connected inbox every 90 seconds, avoids duplicate Gmail message IDs, turns matching organization-domain messages into tickets, and sends acknowledgements. Unknown senders are asked for their organization; their reply is checked against the workspace directory. Replies posted from a ticket are emailed through the connected mailbox.
 
-Example request body:
+1. Enable the Gmail API in Google Cloud and configure the OAuth consent screen with Gmail read and send scopes.
+2. Copy `.env.example` to `.env` and set `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REDIRECT_URI`, and a long random `GMAIL_TOKEN_ENCRYPTION_KEY`.
+3. For local testing with an installed/desktop OAuth client, use the loopback redirect `http://localhost:3000`. The flow uses PKCE.
+4. For a hosted service, create a separate **Web application** OAuth client and set the exact redirect URL to `https://your-domain/auth/google/callback`.
+5. Restart Relaydesk, sign in, and connect Gmail from the Integrations page.
 
-```json
-{
-  "from": "person@northstarmobility.com",
-  "subject": "Charging issue",
-  "text": "My charger is not responding."
-}
+Refresh tokens are encrypted at rest. Gmail read scopes may require Google verification before the app can be used by general users. OAuth consent and policy approval are deployment requirements.
+
+The optional parsed-email endpoint `POST /api/email/ingest` requires `EMAIL_INGEST_SECRET` and the `x-ingest-secret` header. Gmail API quotas can be no-cost within some setups, but free usage is not guaranteed.
+
+## Project map
+
+```text
+server.js           HTTP server, tenant API, Gmail OAuth and ticket storage
+public/index.html   Manager and sign-in app shell
+public/app.js       Workspace dashboard and customer request page
+public/styles.css   Base layout and component styles
+public/theme.css    OLED dark and restrained neo-brutalist theme
+public/docs.md      Short API reference
+assets/             README hero illustration
 ```
 
-For a sender whose domain does not match, a first call returns `organization_required` and a suggested reply. A follow-up request with `organization` returns either `ticket_created` or `unknown_organization` and a suggested response.
+## Production status
 
-Gmail API calls may fall within no-cost quotas for some setups, but this does not guarantee zero cost: Google Cloud Pub/Sub, account limits, OAuth policies, and usage must be checked for the deployment.
+This repo is a working local starter, **not yet ready for a public SaaS launch**. It uses a single-process JSON store, in-memory sessions and rate limits, demo accounts, and workspace registration without domain ownership verification. Before storing real customer tickets, use a transactional database, verified owner/domain onboarding, durable sessions and email jobs, managed secrets, backups, audit logs, key rotation, and production-specific abuse and network controls. Use HTTPS and rotate every demo credential.
 
-Set `EMAIL_INGEST_SECRET` in the server environment and send it as `x-ingest-secret` to protect the optional adapter.
-
-## Before a production launch
-
-This repository is not yet production-ready for a public SaaS launch. It uses a single-process JSON file store and seeded demonstration workspace credentials/API keys, with in-memory sessions and rate limits. Before hosting real customer data, replace the demo identity and storage with a transactional database, real workspace/user provisioning and role-based access, persistent distributed sessions, key rotation/revocation, durable email jobs, audit logs/backups, verified organization domains, stronger public-form abuse controls, and deployment-specific origin/network policy. Use HTTPS, rotate every example credential, and set secrets in the hosting secret manager. Gmail read access requires Google OAuth review for general availability.
